@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>安心點：長輩數位生活練習小幫手</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  body { background-color: #F4F1EA; display: flex; justify-content: center; min-height: 100vh; color: #222; }
+  .app-container { width: 100%; max-width: 480px; background: #FFFFFF; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 0 25px rgba(0,0,0,0.08); }
+
+  /* 首頁樣式 */
+  .home-screen { flex: 1; display: flex; flex-direction: column; padding: 28px 20px 36px; }
+  .header-box { text-align: center; margin-bottom: 24px; }
+  .app-badge { display: inline-block; background: #E8F5E9; color: #1B5E20; padding: 6px 16px; border-radius: 20px; font-size: 17px; font-weight: bold; margin-bottom: 10px; }
+  .home-title { font-size: 32px; font-weight: 900; color: #1A1A1A; line-height: 1.25; margin-bottom: 10px; }
+  .home-desc { font-size: 19px; color: #555; line-height: 1.5; }
+
+  .menu-list { display: flex; flex-direction: column; gap: 14px; }
+  .menu-btn { width: 100%; padding: 18px 20px; border: none; border-radius: 16px; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.08); transition: transform 0.1s; color: #FFF; }
+  .menu-btn:active { transform: scale(0.98); }
+  .menu-info { display: flex; flex-direction: column; gap: 4px; }
+  .menu-title { font-size: 23px; font-weight: 900; }
+  .menu-sub { font-size: 17px; opacity: 0.92; }
+  .menu-arrow { font-size: 26px; font-weight: bold; }
+
+  .bg-tra { background-color: #1565C0; }
+  .bg-ibon { background-color: #D84315; }
+  .bg-hsr-app { background-color: #E65100; }
+  .bg-hsr-kiosk { background-color: #2E7D32; }
+  .bg-food { background-color: #6A1B9A; }
+
+  /* 練習頁樣式 */
+  .step-screen { display: none; flex-direction: column; height: 100vh; }
+  .top-bar { background: #263238; color: #FFF; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .top-title-group { display: flex; flex-direction: column; }
+  .machine-label { font-size: 15px; color: #B0BEC5; }
+  .step-indicator { font-size: 21px; font-weight: bold; }
+  .btn-home-small { background: rgba(255,255,255,0.2); color: #FFF; border: none; padding: 8px 14px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+
+  .image-area { flex: 1; background: #EAE6DF; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; padding: 12px; position: relative; }
+  .image-area img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+  
+  /* 診斷提示框 */
+  .error-hint { display: none; background: #FFEBEE; border: 2px solid #D32F2F; color: #B71C1C; padding: 16px; border-radius: 12px; font-size: 18px; text-align: center; line-height: 1.5; max-width: 90%; }
+
+  /* 完成畫面樣式 */
+  .finish-box { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #FFFDF7; border: 3px solid #FFB300; border-radius: 20px; padding: 32px 20px; width: 100%; height: 100%; }
+  .finish-icon { font-size: 72px; margin-bottom: 16px; }
+  .finish-title { font-size: 30px; font-weight: 900; color: #E65100; margin-bottom: 12px; }
+  .finish-text { font-size: 21px; color: #444; line-height: 1.6; }
+
+  /* 底部控制區 */
+  .control-panel { background: #FFFFFF; padding: 14px 18px 22px; border-top: 2px solid #EEE; }
+  .btn { width: 100%; font-weight: bold; border: none; border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-replay { background-color: #FFF8E1; color: #D84315; border: 2px solid #FFB300; padding: 15px; font-size: 21px; margin-bottom: 10px; }
+  .btn-next { background-color: #1B5E20; color: #FFFFFF; padding: 19px; font-size: 24px; box-shadow: 0 4px 10px rgba(27,94,32,0.25); }
+  .btn-prev { background-color: #ECEFF1; color: #37474F; padding: 13px; font-size: 19px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 1. 首頁 -->
+  <div id="homeScreen" class="home-screen">
+    <div class="header-box">
+      <div class="app-badge">🔊 國語＋台語雙語引導</div>
+      <h1 class="home-title">安心點<br>生活機台練習小幫手</h1>
+      <p class="home-desc">請點選想練習的項目<br>沒有時間限制，跟著聲音慢慢按就好！</p>
+    </div>
+
+    <div class="menu-list">
+      <button class="menu-btn bg-tra" onclick="startPractice('tra')">
+        <div class="menu-info">
+          <span class="menu-title">🚆 台鐵 APP 訂票</span>
+          <span class="menu-sub">共 10 個步驟・語音帶您操作</span>
+        </div>
+        <span class="menu-arrow">➔</span>
+      </button>
+
+      <button class="menu-btn bg-ibon" onclick="startPractice('ibon')">
+        <div class="menu-info">
+          <span class="menu-title">🏪 ibon 繳停車費</span>
+          <span class="menu-sub">共 8 個步驟・超商機台模擬</span>
+        </div>
+        <span class="menu-arrow">➔</span>
+      </button>
+
+      <button class="menu-btn bg-hsr-app" onclick="startPractice('hsr_app')">
+        <div class="menu-info">
+          <span class="menu-title">🚄 高鐵 APP 訂票</span>
+          <span class="menu-sub">共 9 個步驟・手機購票練習</span>
+        </div>
+        <span class="menu-arrow">➔</span>
+      </button>
+
+      <button class="menu-btn bg-hsr-kiosk" onclick="startPractice('hsr_kiosk')">
+        <div class="menu-info">
+          <span class="menu-title">🎫 高鐵自動售票機</span>
+          <span class="menu-sub">共 8 個步驟・車站機台模擬</span>
+        </div>
+        <span class="menu-arrow">➔</span>
+      </button>
+
+      <button class="menu-btn bg-food" onclick="startPractice('food')">
+        <div class="menu-info">
+          <span class="menu-title">🍽️ 餐廳線上點餐</span>
+          <span class="menu-sub">共 8 個步驟・掃碼點餐不緊張</span>
+        </div>
+        <span class="menu-arrow">➔</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. 步驟練習頁 -->
+  <div id="stepScreen" class="step-screen">
+    <div class="top-bar">
+      <div class="top-title-group">
+        <span id="machineName" class="machine-label">台鐵 APP 訂票</span>
+        <span id="stepIndicator" class="step-indicator">第 1 步 / 共 10 步</span>
+      </div>
+      <button class="btn-home-small" onclick="goHome()">回首頁</button>
+    </div>
+
+    <div class="image-area">
+      <img id="stepImage" src="" alt="操作步驟畫面">
+      <div id="errorHint" class="error-hint"></div>
+      
+      <div id="finishBox" class="finish-box">
+        <div class="finish-icon">🎉</div>
+        <div class="finish-title">太棒了！練習完成！</div>
+        <p class="finish-text">您已經順利走完所有步驟囉！<br>下次遇到機台時，放輕鬆慢慢按就沒問題了。</p>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <button id="replayBtn" class="btn btn-replay" onclick="playCurrentAudio()">🔁 再聽一次語音（國／台語）</button>
+      <button id="nextBtn" class="btn btn-next" onclick="nextStep()">我按好了，下一步 ➔</button>
+      <button id="prevBtn" class="btn btn-prev" onclick="prevStep()" style="display:none;">⬅ 回到上一步</button>
+    </div>
+  </div>
+</div>
+
+<audio id="voicePlayer"></audio>
+
+<script>
+  const MACHINES = {
+    tra:       { name: "台鐵 APP 訂票",     steps: 10 },
+    ibon:      { name: "ibon 繳停車費",     steps: 8  },
+    hsr_app:   { name: "高鐵 APP 訂票",     steps: 9  },
+    hsr_kiosk: { name: "高鐵自動售票機",   steps: 8  },
+    food:      { name: "餐廳線上點餐",     steps: 8  }
+  };
+
+  // 自動嘗試的圖片與音檔副檔名清單
+  const IMG_EXTS = ['jpg', 'jpg.jpg', 'png', 'png.png', 'jpeg', 'JPG'];
+  const AUDIO_EXTS = ['mp3', 'mp3.mp3', 'm4a', 'm4a.m4a', 'wav', 'MP3'];
+
+  let currentKey = 'tra';
+  let currentStep = 1;
+  let imgTryIndex = 0;
+  let audioTryIndex = 0;
+
+  const imgEl = document.getElementById('stepImage');
+  const errorHint = document.getElementById('errorHint');
+  const player = document.getElementById('voicePlayer');
+
+  // 圖片載入失敗時，自動換下一個副檔名試試看
+  imgEl.onerror = function() {
+    imgTryIndex++;
+    if (imgTryIndex < IMG_EXTS.length) {
+      imgEl.src = `${currentKey}_${currentStep}.${IMG_EXTS[imgTryIndex]}`;
+    } else {
+      imgEl.style.display = 'none';
+      errorHint.style.display = 'block';
+      errorHint.innerHTML = `⚠️ 找不到圖片檔案：<br><b>${currentKey}_${currentStep}</b><br><br>請確認資料夾內是否有這個檔案，且檔名沒有多餘空白。`;
+    }
+  };
+
+  imgEl.onload = function() {
+    imgEl.style.display = 'block';
+    errorHint.style.display = 'none';
+  };
+
+  // 音檔載入失敗時，自動換下一個副檔名試試看
+  player.onerror = function() {
+    audioTryIndex++;
+    if (audioTryIndex < AUDIO_EXTS.length) {
+      player.src = `${currentKey}_${currentStep}.${AUDIO_EXTS[audioTryIndex]}`;
+      player.play().catch(() => {});
+    }
+  };
+
+  function startPractice(key) {
+    currentKey = key;
+    currentStep = 1;
+    document.getElementById('machineName').innerText = MACHINES[key].name;
+    document.getElementById('homeScreen').style.display = 'none';
+    document.getElementById('stepScreen').style.display = 'flex';
+    updateScreen();
+  }
+
+  function updateScreen() {
+    const total = MACHINES[currentKey].steps;
+    const finishBox = document.getElementById('finishBox');
+    const indicatorEl = document.getElementById('stepIndicator');
+    const replayBtn = document.getElementById('replayBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+
+    if (currentStep <= total) {
+      indicatorEl.innerText = `第 ${currentStep} 步 / 共 ${total} 步`;
+      finishBox.style.display = 'none';
+      errorHint.style.display = 'none';
+
+      // 從第一個副檔名開始嘗試載入圖片
+      imgTryIndex = 0;
+      imgEl.src = `${currentKey}_${currentStep}.${IMG_EXTS[0]}`;
+
+      replayBtn.style.display = 'flex';
+      nextBtn.innerText = currentStep === total ? "完成練習 🎉" : "我按好了，下一步 ➔";
+      prevBtn.style.display = currentStep > 1 ? "flex" : "none";
+      playCurrentAudio();
+    } else {
+      player.pause();
+      indicatorEl.innerText = "全部步驟已完成！";
+      imgEl.style.display = 'none';
+      errorHint.style.display = 'none';
+      finishBox.style.display = 'flex';
+
+      replayBtn.style.display = 'none';
+      nextBtn.innerText = "🔄 再練習一次";
+      prevBtn.style.display = "none";
+    }
+  }
+
+  function playCurrentAudio() {
+    player.pause();
+    player.currentTime = 0;
+    audioTryIndex = 0;
+    player.src = `${currentKey}_${currentStep}.${AUDIO_EXTS[0]}`;
+    player.play().catch(e => console.log("點擊畫面後即可播放語音"));
+  }
+
+  function nextStep() {
+    const total = MACHINES[currentKey].steps;
+    if (currentStep <= total) {
+      currentStep++;
+      updateScreen();
+    } else {
+      currentStep = 1;
+      updateScreen();
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 1) {
+      currentStep--;
+      updateScreen();
+    }
+  }
+
+  function goHome() {
+    player.pause();
+    document.getElementById('stepScreen').style.display = 'none';
+    document.getElementById('homeScreen').style.display = 'flex';
+  }
+</script>
+
+</body>
+</html>
